@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F6F9">
+<title>Photo Puzzle Booth</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#eff5ff;
+  --card:#fafdff;
+  --ink:#1d2b45;
+  --muted:#65758f;
+  --line:#d7e2f2;
+  --indigo:#3975db;
+  --indigo-dark:#285bb3;
+  --orange:#4b9bef;
+  --orange-dark:#347bd0;
+  --shadow:0 12px 34px #253c6818;
+  --radius:22px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --page:#141c2b;
+    --card:#1f2b40;
+    --ink:#f1f6ff;
+    --muted:#b0bfd5;
+    --line:#34465f;
+    --indigo:#3975db;
+    --indigo-dark:#285bb3;
+    --orange:#4b9bef;
+    --orange-dark:#347bd0;
+    --shadow:0 12px 34px #0003;
+  }
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{
+  overflow:hidden;
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(ellipse at 12% 0%,#b7d3ff75 0,transparent 42%),linear-gradient(145deg,var(--page),color-mix(in srgb,var(--page) 82%,#d8e6ff));
+  -webkit-tap-highlight-color:transparent;
+}
+@media(prefers-color-scheme:dark){body{background:radial-gradient(ellipse at 12% 0%,#355b922e 0,transparent 44%),linear-gradient(145deg,var(--page),#1b2940)}}
+button,select{font:inherit}
+button{color:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.topbar{
+  height:72px;
+  padding:0 clamp(14px,4vw,36px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  background:color-mix(in srgb,var(--card) 88%,transparent);
+  border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo-badge{
+  width:40px;height:40px;flex:none;border-radius:13px;
+  display:grid;place-items:center;
+  color:#fff;background:var(--indigo);
+  font-size:13px;font-weight:850;letter-spacing:-.04em;
+}
+.brand-title{font-size:clamp(15px,2vw,20px);font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-stats{display:flex;gap:8px;flex:none}
+.header-actions{display:flex;align-items:center;gap:8px;flex:none}
+.settings-button,.gallery-button{
+  width:42px;height:42px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:13px;
+  background:var(--card);color:var(--ink);font-size:19px;
+  cursor:pointer;transition:transform .14s,background .14s;
+}
+.settings-button:hover,.gallery-button:hover{background:color-mix(in srgb,var(--indigo) 8%,var(--card))}
+.settings-button:active,.gallery-button:active{transform:scale(.94)}
+.gallery-button{
+  position:fixed;top:84px;right:18px;z-index:55;
+  cursor:pointer;transition:left .22s ease,top .22s ease,width .22s ease,height .22s ease,background .14s,transform .14s;
+}
+.gallery-button svg{width:45%;height:45%}
+.gallery-count{
+  position:absolute;right:-5px;top:-5px;min-width:17px;height:17px;padding:0 4px;
+  display:grid;place-items:center;border:1px solid var(--card);border-radius:999px;
+  background:var(--orange);color:#fff;font-size:10px;font-weight:800;line-height:1;
+}
+.chip{
+  min-width:72px;padding:6px 11px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid var(--line);border-radius:13px;
+  background:var(--card);font-variant-numeric:tabular-nums;
+}
+.chip-label{font-size:9px;letter-spacing:.08em;font-weight:800;color:var(--muted)}
+.chip b{font-size:13px}
+main{height:calc(100vh - 72px);height:calc(100dvh - 72px);position:relative;overflow:hidden}
+.screen{
+  position:absolute;inset:0;display:none;overflow:auto;
+  padding:clamp(12px,2.4vw,28px);
+  overscroll-behavior:contain;
+}
+.screen.active{display:flex;align-items:center;justify-content:center;animation:fade-up .32s ease-out both}
+.screen-inner{width:min(100%,920px);margin:auto}
+@keyframes fade-up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.panel{
+  width:min(100%,680px);margin:auto;padding:clamp(22px,5vw,48px);
+  text-align:center;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+}
+.eyebrow{margin:0 0 10px;color:var(--orange);font-size:12px;font-weight:850;letter-spacing:.11em;text-transform:uppercase}
+h1,h2,p{margin-top:0}
+h1{max-width:620px;margin:0 auto 13px;font-size:clamp(30px,5vw,50px);line-height:1.07;letter-spacing:-.045em}
+h2{margin-bottom:8px;font-size:clamp(24px,4vw,34px);letter-spacing:-.035em}
+.subtext{margin:0 auto 24px;color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.55}
+.start-controls{display:flex;align-items:end;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+.difficulty{display:flex;flex-direction:column;gap:7px;text-align:left;color:var(--muted);font-size:13px;font-weight:700}
+.difficulty select{min-width:190px;height:54px;padding:0 15px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+.custom-grid{display:none;align-items:end;gap:8px}
+.custom-grid.visible{display:flex}
+.custom-grid label{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:13px;font-weight:700}
+.custom-grid input{width:78px;height:54px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
+.settings-puzzle-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.settings-puzzle-controls .difficulty select{min-width:220px}
+.customization-controls{display:grid;gap:16px;margin:12px 0 20px}
+.customization-field{display:grid;gap:7px;color:var(--muted);font-size:13px;font-weight:700}
+.customization-field span{display:flex;justify-content:space-between;gap:12px;color:var(--ink)}
+.customization-field output{font-variant-numeric:tabular-nums;color:var(--indigo);font-weight:800}
+.customization-field input[type=range]{width:100%;margin:0;accent-color:var(--indigo)}
+.customization-preview{
+  position:relative;width:100%;height:190px;margin:10px 0 16px;overflow:hidden;
+  border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#dceaff,#f7faff);
+  box-shadow:inset 0 1px 5px #1f3a6818;
+}
+.customization-preview-ui{
+  position:absolute;inset:0;overflow:hidden;padding:10px;
+  transform-origin:top left;transition:transform .2s ease;
+}
+.preview-header{
+  height:26px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  color:#243453;font-size:10px;font-weight:800;
+}
+.preview-stats{display:flex;gap:4px;color:#5a6e8d;font-size:7px}
+.preview-stats span{padding:3px 5px;border:1px solid #fff9;border-radius:6px;background:#ffffffa8}
+.preview-card{
+  position:absolute;left:50%;top:52%;width:68%;min-height:84px;padding:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  transform:translate(-50%,-50%);border:1px solid #ffffffc9;border-radius:14px;
+  background:#ffffff9c;box-shadow:0 6px 18px #253c6818;text-align:center;
+}
+.preview-card strong{max-width:95%;color:#213453;font-size:clamp(10px,2.4vw,16px);line-height:1.15}
+.preview-start{
+  padding:6px 12px;border-radius:8px;background:#3975db;color:#fff;
+  box-shadow:0 2px 0 #285bb3;font-size:9px;font-weight:800;
+}
+.preview-gallery{
+  position:absolute;z-index:2;display:grid;place-items:center;min-width:22px;min-height:22px;
+  border:1px solid #ffffffb8;border-radius:30%;background:#3975db;color:#fff;
+  box-shadow:0 4px 12px #203c6628;
+  transition:left .22s ease,top .22s ease,width .22s ease,height .22s ease;
+}
+.preview-gallery svg{width:45%;height:45%}
+.camera-settings{display:flex;align-items:end;gap:8px}
+.camera-choice{display:flex;flex:1;min-width:0;flex-direction:column;gap:7px;color:var(--muted);font-size:13px;font-weight:700}
+.camera-choice select{width:100%;height:48px;padding:0 12px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink)}
+.camera-refresh{min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.btn{
+  min-height:54px;padding:13px 22px;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  border:0;border-radius:15px;
+  color:#fff;background:var(--indigo);
+  box-shadow:0 5px 0 var(--indigo-dark),0 8px 18px #25294a20;
+  font-weight:800;cursor:pointer;
+  transition:transform .14s,box-shadow .14s,filter .14s;
+}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--indigo-dark)}
+.btn.orange{background:var(--orange);box-shadow:0 5px 0 var(--orange-dark),0 8px 18px #9b4c281c}
+.btn.orange:active{box-shadow:0 2px 0 var(--orange-dark)}
+.btn.secondary{color:var(--indigo);background:transparent;border:1px solid var(--line);box-shadow:none}
+.btn.secondary:active{transform:translateY(1px);box-shadow:none}
+.btn:disabled{opacity:.55;cursor:wait}
+.camera-panel,.preview-panel,.solved-panel{padding:clamp(16px,3vw,30px)}
+.camera-frame,.photo-frame{
+  width:min(92vw,680px,max(240px,calc((100dvh - 330px)*1.5)));
+  max-width:100%;aspect-ratio:3/2;margin:16px auto 20px;
+  position:relative;overflow:hidden;
+  border:7px solid var(--card);border-radius:18px;
+  background:#161823;box-shadow:0 0 0 1px var(--line),0 10px 24px #17152a20;
+}
+#video,.photo-frame img{display:block;width:100%;height:100%;object-fit:cover}
+#video{transform:scaleX(-1)}
+.countdown{
+  position:absolute;inset:0;z-index:2;display:grid;place-items:center;
+  color:white;font-size:clamp(86px,19vw,170px);font-weight:900;
+  text-shadow:0 4px 28px #0008;opacity:0;pointer-events:none;
+}
+.countdown.pop{animation:count-pop .82s cubic-bezier(.15,.8,.25,1) both}
+@keyframes count-pop{0%{opacity:0;transform:scale(.55)}18%,76%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.28)}}
+.flash{position:fixed;inset:0;z-index:50;background:#fff;opacity:0;pointer-events:none}
+.flash.active{animation:flash-on .24s ease-out both}
+@keyframes flash-on{0%{opacity:.95}100%{opacity:0}}
+.camera-actions,.preview-actions,.solved-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.error-line{min-height:22px;margin:12px 0 0;color:#b34837;font-size:14px}
+.photo-frame{display:flex;align-items:center;justify-content:center}
+.photo-frame img{object-fit:contain}
+.puzzle-inner{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;gap:10px}
+.puzzle-note{text-align:center;margin:0;color:var(--muted);font-size:14px}
+.playarea{
+  flex:1;min-height:240px;width:100%;position:relative;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+  border-radius:20px;background:color-mix(in srgb,var(--card) 76%,transparent);
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.board{
+  position:absolute;left:50%;top:50%;
+  width:min(46vw,620px);aspect-ratio:3/2;
+  display:grid;transform:translate(-50%,-50%);
+  border:2px dashed color-mix(in srgb,var(--indigo) 68%,transparent);
+  background:color-mix(in srgb,var(--card) 36%,transparent);
+}
+.slot{min-width:0;min-height:0;border:1px dashed color-mix(in srgb,var(--indigo) 42%,transparent)}
+.piece{
+  position:absolute;z-index:2;
+  border:1px solid #fff9;background-repeat:no-repeat;
+  box-shadow:0 5px 12px #24274735;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  will-change:left,top,transform,box-shadow;
+  transition:box-shadow .15s,filter .15s;
+}
+.piece.enter{animation:piece-in .52s cubic-bezier(.17,.8,.22,1.15) both}
+@keyframes piece-in{from{opacity:0;transform:translateY(-18px) scale(.8) rotate(8deg)}to{opacity:1}}
+.piece.dragging{z-index:20;cursor:grabbing;box-shadow:0 15px 26px #14172a66;filter:saturate(1.08)}
+.piece.locked{z-index:1;border:0;box-shadow:none;cursor:default}
+.piece.near{filter:drop-shadow(0 0 7px #6db5ff)}
+.portrait-hint{display:none}
+.win-photo{display:block;width:min(92vw,510px);aspect-ratio:3/2;object-fit:cover;margin:12px auto 18px;border:0;border-radius:0;box-shadow:none}
+.solved-panel .subtext{margin-bottom:18px}
+.mode-toggle{
+  display:inline-flex;gap:4px;padding:4px;margin:0 auto 16px;
+  border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--page) 60%,var(--card));
+}
+.mode-toggle button{min-height:42px;padding:8px 14px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:750;cursor:pointer}
+.mode-toggle button[aria-pressed=true]{background:var(--indigo);color:#fff;box-shadow:0 2px 6px #2327442a}
+.auto-print{display:flex;justify-content:center;align-items:center;gap:9px;margin:0 auto 18px;color:var(--muted);font-size:14px}
+.auto-print input{width:19px;height:19px;accent-color:var(--indigo)}
+.status-line{min-height:24px;margin:16px 0 0;color:var(--muted);font-size:14px}
+.settings-backdrop{
+  position:fixed;inset:0;z-index:60;display:none;
+  align-items:center;justify-content:center;padding:16px;
+  background:#13152188;
+}
+.settings-backdrop.open{display:flex;animation:fade-up .2s ease-out both}
+.settings-panel{
+  width:min(100%,440px);max-height:90dvh;overflow:auto;
+  padding:24px;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.settings-heading h2{margin:0}
+.settings-close{
+  width:42px;height:42px;border:1px solid var(--line);border-radius:12px;
+  background:transparent;color:var(--ink);font-size:22px;cursor:pointer;
+}
+.gallery-panel{width:min(100%,760px)}
+.gallery-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;
+  max-height:65dvh;margin-top:18px;overflow:auto;padding:2px;
+}
+.gallery-photo{
+  position:relative;display:block;width:100%;aspect-ratio:1;padding:0;overflow:hidden;
+  border:1px solid var(--line);border-radius:14px;background:var(--page);cursor:pointer;
+}
+.gallery-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.gallery-photo span{
+  position:absolute;inset:auto 0 0;padding:24px 8px 8px;
+  background:linear-gradient(transparent,#101827c9);color:#fff;text-align:left;
+  font-size:11px;font-weight:700;
+}
+.gallery-photo:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.gallery-empty{margin:18px 0 0;color:var(--muted);text-align:center}
+.settings-label{margin:20px 0 8px;font-size:13px;font-weight:750}
+.settings-note{margin:18px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+.settings-panel .mode-toggle{margin:0}
+#wifiPrint{display:none}
+/* Glass surfaces */
+body{
+  background:
+    radial-gradient(ellipse at 12% 8%,#76afff42 0,transparent 36%),
+    radial-gradient(ellipse at 88% 18%,#8ec5ff40 0,transparent 38%),
+    linear-gradient(140deg,var(--page),color-mix(in srgb,var(--page) 76%,#c8dcff));
+}
+.topbar,.panel,.chip,.settings-panel,.playarea,.difficulty select,.settings-button,.gallery-button,.settings-close,.mode-toggle{
+  background:color-mix(in srgb,var(--card) 62%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(18px) saturate(145%);
+  border:1px solid #ffffff70;
+  box-shadow:inset 0 1px 0 #ffffff8c,0 12px 32px #25294a16;
+}
+.topbar{background:color-mix(in srgb,var(--card) 54%,transparent)}
+.panel{border-radius:26px}
+.logo-badge{
+  background:linear-gradient(145deg,#5966a7dc,#394276e8);
+  border:1px solid #ffffff85;
+  box-shadow:inset 0 1px 0 #ffffffa8,0 8px 18px #25294a26;
+}
+.chip{border-color:#ffffff75}
+.btn{
+  border:1px solid #ffffff80;
+  background:linear-gradient(140deg,#5663a5ed,#394276e8);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);
+  backdrop-filter:blur(12px) saturate(140%);
+  box-shadow:inset 0 1px 0 #ffffffa8,0 5px 0 var(--indigo-dark),0 12px 24px #25294a25;
+}
+.btn.orange{
+  background:linear-gradient(140deg,#f49a67ed,#e8793fe8);
+  box-shadow:inset 0 1px 0 #ffffffb8,0 5px 0 var(--orange-dark),0 12px 24px #9b4c2826;
+}
+.btn.secondary{
+  background:color-mix(in srgb,var(--card) 48%,transparent);
+  border:1px solid #ffffff80;
+  box-shadow:inset 0 1px 0 #ffffffa0,0 8px 18px #25294a12;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.camera-frame,.photo-frame{
+  border-color:#ffffff94;
+  box-shadow:inset 0 1px 0 #ffffff9e,0 12px 28px #17152a28;
+}
+.playarea{
+  background:color-mix(in srgb,var(--card) 42%,transparent);
+  border-color:#ffffff70;
+}
+.board{
+  border-color:#ffffffbb;
+  background:color-mix(in srgb,var(--card) 22%,transparent);
+  box-shadow:0 0 0 1px #ffffff42,inset 0 0 28px #ffffff12;
+}
+.slot{border-color:#ffffff85}
+.piece{border:1px solid #ffffffc4;box-shadow:0 8px 18px #15172d45}
+.piece.dragging{box-shadow:0 18px 34px #10122580}
+.mode-toggle{border-color:#ffffff78}
+.mode-toggle button[aria-pressed=true]{
+  background:linear-gradient(140deg,#5966a8ee,#394276ee);
+  border:1px solid #ffffff88;
+  box-shadow:inset 0 1px 0 #ffffff8c,0 5px 12px #2327442a;
+}
+.settings-backdrop{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.settings-panel{border-radius:24px}
+.settings-panel-settings{
+  width:min(100%,520px);height:auto;min-height:min(420px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);overflow:hidden;
+  padding:clamp(12px,3vw,20px);display:flex;flex-direction:column;gap:8px;
+}
+.settings-panel-settings .settings-heading{flex:none}
+.settings-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:none}
+.settings-tab{
+  min-width:0;min-height:44px;padding:7px 4px;border:1px solid var(--line);border-radius:11px;
+  background:color-mix(in srgb,var(--page) 55%,var(--card));color:var(--muted);
+  font-size:12px;font-weight:750;cursor:pointer;
+}
+.settings-tab[aria-selected=true]{border-color:transparent;background:var(--indigo);color:#fff}
+.settings-pages{flex:0 0 auto;min-height:0;overflow:hidden}
+.settings-page{height:auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.settings-page[hidden]{display:none!important}
+.settings-page>.settings-label:first-child{margin:2px 0 4px}
+.settings-page .settings-note{margin:6px 0 0;font-size:12px;line-height:1.4}
+.settings-page .customization-preview{flex:none;height:clamp(105px,17dvh,155px);margin:4px 0}
+.settings-page .customization-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:6px 0 0}
+.settings-page .customization-field{gap:4px;font-size:12px}
+.settings-page .customization-field input[type=range]{min-height:24px}
+.settings-page .mode-toggle{align-self:flex-start;flex:none}
+.settings-page .camera-settings{flex:none}
+.settings-page .auto-print{flex:none;justify-content:flex-start;margin:10px 0 0!important}
+.settings-page .settings-puzzle-controls{flex:none}
+.settings-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.settings-footer .settings-note{flex:1;min-width:0}
+.settings-footer .btn{min-height:44px;padding:9px 16px}
+@media(max-width:420px){
+  .settings-page .customization-controls{grid-template-columns:1fr}
+  .settings-page .customization-preview{height:clamp(96px,14dvh,120px)}
+  .settings-tab{font-size:11px}
+}
+@media(max-width:360px) and (max-height:600px){
+  .settings-panel-settings{min-height:0;padding:10px;gap:6px}
+  .settings-panel-settings .settings-close{width:38px;height:38px}
+  .settings-panel-settings .settings-heading h2{font-size:24px}
+  .settings-tabs .settings-tab{min-height:40px}
+  .settings-page .settings-note{margin:3px 0 0;font-size:10px;line-height:1.2}
+  .settings-page .customization-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:3px}
+  .settings-page .customization-field{font-size:11px}
+  .settings-page .customization-field span{gap:4px}
+  .settings-page .auto-print{margin:5px 0 0!important}
+  .settings-page .mode-toggle button{min-height:38px;padding:6px 8px;font-size:12px}
+  .settings-panel-settings #printerSetupButton{padding:6px 10px;font-size:12px;line-height:1.2}
+}
+@media(prefers-color-scheme:dark){
+  body{
+    background:
+      radial-gradient(ellipse at 12% 8%,#4c91e52c 0,transparent 38%),
+      radial-gradient(ellipse at 88% 18%,#4d8fe92a 0,transparent 40%),
+      linear-gradient(140deg,var(--page),#1d2b43);
+  }
+  .topbar,.panel,.chip,.settings-panel,.playarea,.difficulty select,.settings-button,.gallery-button,.settings-close,.mode-toggle{
+    border-color:#ffffff24;
+    box-shadow:inset 0 1px 0 #ffffff20,0 12px 32px #0003;
+  }
+  .topbar,.panel,.chip,.settings-panel,.playarea,.difficulty select,.settings-button,.gallery-button,.settings-close,.mode-toggle,.btn.secondary{
+    background-color:color-mix(in srgb,var(--card) 62%,transparent);
+  }
+  .piece{border-color:#ffffff88}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(orientation:portrait),(max-width:700px){
+  .board{left:50%;top:3%;width:min(88vw,620px);transform:translateX(-50%)}
+  .portrait-hint{display:block}
+}
+@media(max-width:520px){
+  .topbar{height:64px;padding:0 10px;gap:7px}
+  main{height:calc(100vh - 64px);height:calc(100dvh - 64px)}
+  .logo-badge{width:34px;height:34px;border-radius:11px;font-size:11px}
+  .brand{gap:7px}.brand-title{max-width:112px;font-size:14px}
+  .header-actions{gap:5px}.settings-button,.gallery-button{width:36px;height:36px;border-radius:11px;font-size:17px}
+  .header-stats{gap:4px}.chip{min-width:54px;padding:5px 6px;gap:4px;border-radius:11px}
+  .chip-label{font-size:8px}.chip b{font-size:12px}
+  .panel{border-radius:18px}
+  .difficulty select{min-width:170px}
+  .camera-settings{align-items:stretch;flex-direction:column}
+  .camera-frame{width:min(92vw,680px,max(240px,calc((100dvh - 330px)*1.5)))}
+  .playarea{min-height:260px}
+  .board{top:3%;width:min(88vw,620px)}
+  .puzzle-note{font-size:12px}
+  .mode-toggle button{padding:8px 10px;font-size:13px}
+}
+/* Clean, high-contrast palette and motion polish */
+:root{
+  color-scheme:light;
+  --page:#F4F6F9;
+  --card:#FFFFFF;
+  --ink:#172B3D;
+  --muted:#4B5D6E;
+  --line:#D5DDE6;
+  --indigo:#3FA9F5;
+  --indigo-dark:#167BB8;
+  --orange:#10B981;
+  --orange-dark:#047857;
+  --shadow:0 14px 36px #172b3d14;
+  --accent-ink:#12344B;
+  --success-ink:#063D2F;
+}
+body{background:#F4F6F9}
+.topbar,.panel,.chip,.settings-panel,.playarea,.difficulty select,.settings-button,.gallery-button,.settings-close,.mode-toggle{
+  color:var(--ink);background:#FFFFFF;border:1px solid var(--line);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 8px 24px #172b3d0d;
+}
+.topbar{background:#FFFFFF}
+.panel,.settings-panel{box-shadow:0 16px 40px #172b3d12}
+.preview-start,.preview-gallery{background:var(--indigo);color:var(--accent-ink)}
+.preview-start{box-shadow:0 2px 0 var(--indigo-dark)}
+.logo-badge,.btn,.mode-toggle button[aria-pressed=true],.settings-tab[aria-selected=true]{
+  color:var(--accent-ink);background:var(--indigo);
+}
+.logo-badge{border-color:#ffffffa8;box-shadow:0 5px 14px #167bb826}
+.btn{
+  border:1px solid #ffffffa8;
+  background:var(--indigo);
+  box-shadow:0 4px 0 var(--indigo-dark),0 8px 18px #167bb81a;
+}
+.btn:active{box-shadow:0 1px 0 var(--indigo-dark)}
+.btn.orange{
+  color:var(--success-ink);background:var(--orange);
+  box-shadow:0 4px 0 var(--orange-dark),0 8px 18px #0478571a;
+}
+.btn.orange:active{box-shadow:0 1px 0 var(--orange-dark)}
+#startCamera{
+  color:var(--accent-ink);background:var(--indigo);
+  box-shadow:0 4px 0 var(--indigo-dark),0 8px 18px #167bb81a;
+}
+#startCamera:active{box-shadow:0 1px 0 var(--indigo-dark)}
+.btn.secondary{color:var(--indigo-dark);background:#FFFFFF;border-color:var(--line)}
+.settings-tab[aria-selected=true],.mode-toggle button[aria-pressed=true]{
+  color:var(--accent-ink);background:var(--indigo);box-shadow:0 3px 8px #167bb826;
+}
+.playarea{background:#FFFFFF;border-color:var(--line)}
+.board{border-color:#3FA9F5;background:#EAF5FE;box-shadow:inset 0 0 24px #3fa9f510}
+.slot{border-color:#3fa9f56b}
+.piece{
+  transition:left .42s cubic-bezier(.18,1.35,.32,1),top .42s cubic-bezier(.18,1.35,.32,1),
+    transform .38s cubic-bezier(.18,1.35,.32,1),box-shadow .16s ease,filter .16s ease,scale .16s ease,translate .16s ease;
+}
+.piece.dragging{
+  transition:box-shadow .16s ease,filter .16s ease,scale .16s ease,translate .16s ease;
+  scale:1.045;translate:0 -4px;
+  box-shadow:0 18px 34px #172b3d40;filter:saturate(1.06);
+}
+.piece.locked{animation:piece-place .46s cubic-bezier(.18,1.35,.32,1) both}
+.piece.near{filter:drop-shadow(0 0 8px #3FA9F5)}
+@keyframes piece-place{
+  0%{transform:scale(.88,.9);box-shadow:0 0 0 4px #10b98180,0 0 22px #10b98150}
+  38%{transform:scale(1.1,.9);box-shadow:0 0 0 3px #10b98170,0 0 18px #10b98140}
+  68%{transform:scale(.97,1.04);box-shadow:0 0 0 1px #10b98145,0 0 10px #10b98128}
+  100%{transform:scale(1);box-shadow:none}
+}
+.screen.active{animation:screen-enter .34s cubic-bezier(.2,.8,.25,1) both}
+.screen.active .panel{animation:panel-enter .4s cubic-bezier(.2,.9,.25,1.12) both}
+.screen.active .panel>*{
+  animation:panel-item-enter .28s cubic-bezier(.2,.8,.25,1) backwards;
+}
+.screen.active .panel>:nth-child(1){animation-delay:.025s}
+.screen.active .panel>:nth-child(2){animation-delay:.055s}
+.screen.active .panel>:nth-child(3){animation-delay:.085s}
+.screen.active .panel>:nth-child(4){animation-delay:.115s}
+.screen.active .panel>:nth-child(5){animation-delay:.145s}
+.screen.active .panel>:nth-child(6){animation-delay:.175s}
+.screen.active .panel>:nth-child(7){animation-delay:.205s}
+.settings-page:not([hidden])>*{
+  animation:panel-item-enter .26s cubic-bezier(.2,.8,.25,1) backwards;
+}
+.settings-page:not([hidden])>:nth-child(2){animation-delay:.025s}
+.settings-page:not([hidden])>:nth-child(3){animation-delay:.05s}
+.settings-page:not([hidden])>:nth-child(4){animation-delay:.075s}
+.settings-page:not([hidden])>:nth-child(5){animation-delay:.1s}
+.settings-page:not([hidden])>:nth-child(6){animation-delay:.125s}
+@keyframes screen-enter{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes panel-enter{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes panel-item-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.settings-backdrop{
+  display:flex;visibility:hidden;opacity:0;pointer-events:none;
+  transition:opacity .14s ease,visibility 0s linear .14s;
+}
+.settings-backdrop.open{
+  display:flex;visibility:visible;opacity:1;pointer-events:auto;
+  transition:opacity .16s ease,visibility 0s;animation:none;
+}
+@media(max-width:520px){
+  #startScreen.active{justify-content:flex-start;padding-right:78px}
+  #startScreen .screen-inner{width:100%;margin:0}
+  #startScreen .panel{width:100%;max-width:none;padding:20px 14px}
+  #startScreen h1{font-size:clamp(20px,7vw,25px);line-height:1.12;letter-spacing:-.035em}
+  #startScreen .start-controls{margin-top:16px}
+  #startCamera{width:100%;min-height:48px;padding:10px 8px;font-size:14px}
+  .brand-title{max-width:calc(100vw - 120px);font-size:clamp(12px,4.2vw,14px)}
+}
+@media(max-width:360px){
+  body:has(#startScreen.active) .header-stats{display:none}
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --page:#111827;--card:#1F2937;--ink:#F3F6FA;--muted:#C0CBD7;--line:#455367;
+    --indigo:#3FA9F5;--indigo-dark:#167BB8;--orange:#10B981;--orange-dark:#047857;
+    --shadow:0 14px 36px #0004;
+  }
+  body{background:#111827}
+  .topbar,.panel,.chip,.settings-panel,.playarea,.difficulty select,.settings-button,.gallery-button,.settings-close,.mode-toggle{
+    color:var(--ink);background:#1F2937;border-color:var(--line);box-shadow:0 10px 28px #0003;
+  }
+  .playarea{background:#1F2937}
+  .board{background:#193149;border-color:#3FA9F5}
+  .settings-tab{background:#273548}
+  .piece{border-color:#ffffffaa}
+}
+@media print{
+  @page{size:6in 4in;margin:0}
+  html{zoom:1!important}
+  html,body{width:6in;height:4in;margin:0!important;background:#fff!important}
+  body>*{visibility:hidden!important}
+  #wifiPrint{display:flex!important;visibility:visible!important;position:fixed;inset:0;width:6in;height:4in;align-items:center;justify-content:center;background:#fff}
+  #wifiPrint *{visibility:visible!important}
+  #wifiPrint img{display:block;width:6in;height:4in;object-fit:cover}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo-badge" aria-hidden="true">PP</span><span class="brand-title">Photo Puzzle Booth</span></div>
+  <div class="header-actions">
+    <button class="settings-button" id="settingsButton" type="button" aria-label="Open settings" title="Settings">⚙</button>
+    <div class="header-stats" aria-label="Puzzle status">
+      <div class="chip"><span class="chip-label">TIME</span><b id="timer">00:00</b></div>
+      <div class="chip"><span class="chip-label">MOVES</span><b id="moves">0</b></div>
+    </div>
+  </div>
+</header>
+<button class="gallery-button" id="galleryButton" type="button" aria-label="Open photo gallery" title="Photo gallery">
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+  <span class="gallery-count" id="galleryCount" aria-live="polite">0</span>
+</button>
+<main>
+  <section class="screen active" id="startScreen" aria-labelledby="startTitle">
+    <div class="screen-inner">
+      <div class="panel">
+        <h1 id="startTitle">Take a photo. Solve the puzzle. Get your print!</h1>
+        <div class="start-controls">
+          <button class="btn orange" id="startCamera">Start camera <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="error-line" id="cameraError" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+  <section class="screen" id="cameraScreen" aria-labelledby="cameraTitle">
+    <div class="screen-inner">
+      <div class="panel camera-panel">
+        <p class="eyebrow">Ready when you are</p>
+        <h2 id="cameraTitle">Take your photo</h2>
+        <div class="camera-frame" id="cameraFrame">
+          <video id="video" autoplay muted playsinline aria-label="Mirrored live camera preview"></video>
+          <div class="countdown" id="countdown" aria-live="assertive"></div>
+        </div>
+        <div class="camera-actions">
+          <button class="btn orange" id="takePhoto">Take photo</button>
+          <button class="btn secondary" id="backFromCamera">Back</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="screen" id="previewScreen" aria-labelledby="previewTitle">
+    <div class="screen-inner">
+      <div class="panel preview-panel">
+        <p class="eyebrow">Just captured</p>
+        <h2 id="previewTitle">Looking good!</h2>
+        <div class="photo-frame"><img id="previewPhoto" alt="Your captured photo"></div>
+        <div class="preview-actions">
+          <button class="btn secondary" id="retake">Retake</button>
+          <button class="btn orange" id="startPuzzle">Start puzzle</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="screen" id="puzzleScreen" aria-label="Photo puzzle">
+    <div class="screen-inner puzzle-inner">
+      <p class="puzzle-note"><span class="portrait-hint">Drag the pieces up to the board.</span><span class="landscape-hint">Drag each piece onto its matching place.</span></p>
+      <div class="playarea" id="playarea" aria-label="Puzzle pieces and board">
+        <div class="board" id="board" aria-label="Puzzle board"></div>
+      </div>
+    </div>
+  </section>
+  <section class="screen" id="solvedScreen" aria-labelledby="solvedTitle">
+    <div class="screen-inner">
+      <div class="panel solved-panel">
+        <p class="eyebrow">Nicely done</p>
+        <h2 id="solvedTitle">Puzzle complete!</h2>
+        <p class="subtext" id="solveSummary"></p>
+        <img class="win-photo" id="solvedPhoto" alt="Completed photo puzzle">
+        <div class="solved-actions">
+          <button class="btn orange" id="printButton">Print</button>
+          <button class="btn secondary" id="saveButton">Save</button>
+          <button class="btn secondary" id="newRound">New round</button>
+        </div>
+        <p class="status-line" id="printStatus" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="settings-backdrop" id="settingsBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="settings-panel settings-panel-settings">
+    <div class="settings-heading">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="settings-close" id="closeSettings" type="button" aria-label="Close settings">×</button>
+    </div>
+    <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+      <button class="settings-tab" id="settingsTabCustomize" type="button" role="tab" aria-selected="true" aria-controls="settingsPageCustomize" tabindex="0">Layout</button>
+      <button class="settings-tab" id="settingsTabCamera" type="button" role="tab" aria-selected="false" aria-controls="settingsPageCamera" tabindex="-1">Camera</button>
+      <button class="settings-tab" id="settingsTabPrinter" type="button" role="tab" aria-selected="false" aria-controls="settingsPagePrinter" tabindex="-1">Printer</button>
+      <button class="settings-tab" id="settingsTabPuzzle" type="button" role="tab" aria-selected="false" aria-controls="settingsPagePuzzle" tabindex="-1">Puzzle</button>
+    </div>
+    <div class="settings-pages">
+      <section class="settings-page" id="settingsPageCustomize" role="tabpanel" aria-labelledby="settingsTabCustomize">
+        <p class="settings-label">Interface customization</p>
+        <p class="settings-note">Live preview</p>
+        <div class="customization-preview" id="customizationPreview" aria-label="Live interface preview">
+          <div class="customization-preview-ui" id="customizationPreviewUi" aria-hidden="true">
+            <div class="preview-header">
+              <span>Photo Puzzle Booth</span>
+              <div class="preview-stats"><span>TIME 00:00</span><span>MOVES 0</span></div>
+            </div>
+            <div class="preview-card">
+              <strong>Take a photo. Solve the puzzle. Get your print!</strong>
+              <span class="preview-start">Start camera</span>
+            </div>
+            <div class="preview-gallery" id="customizationPreviewGallery">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="customization-controls">
+          <label class="customization-field" for="uiScale">
+            <span>Overall UI size <output id="uiScaleValue">100%</output></span>
+            <input id="uiScale" type="range" min="80" max="120" step="5" value="100">
+          </label>
+          <label class="customization-field" for="gallerySize">
+            <span>Gallery button size <output id="gallerySizeValue">42 px</output></span>
+            <input id="gallerySize" type="range" min="40" max="120" step="2" value="42">
+          </label>
+          <label class="customization-field" for="galleryHorizontal">
+            <span>Gallery position: left ↔ right <output id="galleryHorizontalValue">98%</output></span>
+            <input id="galleryHorizontal" type="range" min="0" max="100" step="1" value="98">
+          </label>
+          <label class="customization-field" for="galleryVertical">
+            <span>Gallery position: top ↕ bottom <output id="galleryVerticalValue">10%</output></span>
+            <input id="galleryVertical" type="range" min="0" max="100" step="1" value="10">
+          </label>
+        </div>
+    </div>
+      <section class="settings-page" id="settingsPageCamera" role="tabpanel" aria-labelledby="settingsTabCamera" hidden>
+        <p class="settings-label">Select a connected camera</p>
+        <div class="camera-settings">
+          <label class="camera-choice" for="settingsCamera">Choose camera
+            <select id="settingsCamera" aria-label="Choose camera">
+              <option value="">Automatic (system default)</option>
+            </select>
+          </label>
+          <button class="camera-refresh" id="refreshCameras" type="button">Detect cameras</button>
+        </div>
+        <p class="settings-note" id="cameraSettingsStatus" role="status" aria-live="polite">Detected cameras appear here. Your selection is used next time you start the camera.</p>
+      </section>
+      <section class="settings-page" id="settingsPagePrinter" role="tabpanel" aria-labelledby="settingsTabPrinter" hidden>
+        <p class="settings-label">Printer and print mode</p>
+        <div class="mode-toggle" role="group" aria-label="Print mode">
+          <button type="button" id="settingsDirect" aria-pressed="true">Direct (default)</button>
+          <button type="button" id="settingsWifi" aria-pressed="false">WiFi (dialog)</button>
+        </div>
+        <p class="settings-label">Choose or test a printer</p>
+        <button class="camera-refresh" id="printerSetupButton" type="button">Open printer dialog / test page</button>
+        <p class="settings-note" role="note">Select the printer in the browser dialog. Direct uses your Windows default printer; WiFi opens the dialog.</p>
+        <label class="auto-print">
+          <input id="settingsAutoPrint" type="checkbox"> Auto-print when solved
+        </label>
+        <p class="settings-note" role="note">For silent printing, set the printer as Windows default, choose Direct, and launch Chrome with <code>--kiosk-printing</code>. Connect or add printers in Windows.</p>
+        <p class="settings-note" id="settingsPrinterStatus" role="status" aria-live="polite"></p>
+      </section>
+      <section class="settings-page" id="settingsPagePuzzle" role="tabpanel" aria-labelledby="settingsTabPuzzle" hidden>
+        <p class="settings-label">Default puzzle difficulty</p>
+        <div class="settings-puzzle-controls">
+          <label class="difficulty">Difficulty
+            <select id="settingsDifficulty" aria-label="Default puzzle difficulty">
+              <option value="3">3 × 3 · Easy</option>
+              <option value="4">4 × 4 · Medium</option>
+              <option value="5">5 × 5 · Hard</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          <div class="custom-grid" id="settingsCustomGrid">
+            <label for="settingsRows">Rows
+              <input id="settingsRows" type="number" min="2" max="6" step="1" value="4" inputmode="numeric">
+            </label>
+            <label for="settingsCols">Columns
+              <input id="settingsCols" type="number" min="2" max="6" step="1" value="4" inputmode="numeric">
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="settings-footer">
+      <p class="settings-note" id="settingsSaveMessage" role="status" aria-live="polite"></p>
+      <button class="btn orange" id="saveSettings" type="button">Save settings</button>
+    </footer>
+  </div>
+</div>
+<div class="settings-backdrop gallery-backdrop" id="galleryBackdrop" role="dialog" aria-modal="true" aria-labelledby="galleryTitle">
+  <div class="settings-panel gallery-panel">
+    <div class="settings-heading">
+      <h2 id="galleryTitle">Photo gallery</h2>
+      <button class="settings-close" id="closeGallery" type="button" aria-label="Close gallery">×</button>
+    </div>
+    <p class="settings-note">To resize or reposition the gallery button, open Settings and use Interface customization.</p>
+    <p class="gallery-empty" id="galleryEmpty">Photos you take will appear here.</p>
+    <div class="gallery-grid" id="galleryGrid" aria-label="Captured photos"></div>
+    <p class="settings-note" id="galleryStatus" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<div id="wifiPrint" aria-hidden="true"></div>
+<script>
+(()=>{"use strict";
+const PREF_KEY="photoPuzzleBooth.printPrefs.v2";
+const LEGACY_PREF_KEY="photoPuzzleBooth.printPrefs.v1";
+const DEFAULT_PREFS={mode:"direct",autoPrint:false,difficulty:"4",gridRows:4,gridCols:4,cameraDeviceId:"",uiScale:100};
+const GALLERY_LAYOUT_KEY="photoPuzzleBooth.galleryLayout.v1";
+function loadPrefs(){
+  try{
+    const current=localStorage.getItem(PREF_KEY);
+    if(current===null){
+      const legacy=JSON.parse(localStorage.getItem(LEGACY_PREF_KEY)||"null");
+      return {...DEFAULT_PREFS,mode:legacy?.mode==="wifi"?"wifi":"direct"};
+    }
+    const saved=JSON.parse(current);
+    if(!saved||typeof saved!=="object"||Array.isArray(saved))return {...DEFAULT_PREFS};
+    const difficulty=["3","4","5","custom"].includes(saved.difficulty)?saved.difficulty:"4";
+    const rows=Number(saved.gridRows),cols=Number(saved.gridCols);
+    return {
+      mode:saved.mode==="wifi"?"wifi":"direct",
+      autoPrint:typeof saved.autoPrint==="boolean"?saved.autoPrint:false,
+      difficulty,
+      gridRows:Number.isInteger(rows)&&rows>=2&&rows<=6?rows:4,
+      gridCols:Number.isInteger(cols)&&cols>=2&&cols<=6?cols:4,
+      cameraDeviceId:typeof saved.cameraDeviceId==="string"?saved.cameraDeviceId:"",
+      uiScale:Number.isFinite(Number(saved.uiScale))?Math.max(80,Math.min(120,Number(saved.uiScale))):100
+    };
+  }catch{return {...DEFAULT_PREFS}}
+}
+let prefs=loadPrefs();
+let photoUrl="",cameraStream=null,activeScreen="startScreen",countdownTimer=0,countdownResolve=null,timerInterval=0,autoPrintTimer=0,startedAt=0,moves=0,placed=0,gridRows=4,gridCols=4,pieces=[],galleryPhotos=[],pointerController=null,printBusy=false,lastPrintAt=0,resizeFrame=0;
+const $=id=>document.getElementById(id);
+function loadGalleryLayout(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(GALLERY_LAYOUT_KEY)||"null");
+    if(!saved||typeof saved!=="object"||Array.isArray(saved))return{left:null,top:null,size:42};
+    const left=saved.left===null?null:Number(saved.left),top=saved.top===null?null:Number(saved.top);
+    const size=Number(saved.size);
+    return{
+      left:Number.isFinite(left)?left:null,
+      top:Number.isFinite(top)?top:null,
+      size:Number.isFinite(size)?Math.max(40,Math.min(120,size)):42
+    };
+  }catch{return{left:null,top:null,size:42}}
+}
+let galleryLayout=loadGalleryLayout();
+function savePrefs(){
+  try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));return true}
+  catch{return false}
+}
+function setStatus(message,error=false){
+  $("printStatus").textContent=message;
+  $("printStatus").style.color=error?"#b34837":"";
+}
+function updatePrintControls(){
+  $("settingsDirect").setAttribute("aria-pressed",String(prefs.mode==="direct"));
+  $("settingsWifi").setAttribute("aria-pressed",String(prefs.mode==="wifi"));
+  $("settingsAutoPrint").checked=prefs.autoPrint;
+  $("settingsDifficulty").value=prefs.difficulty;
+  $("settingsRows").value=String(prefs.gridRows);
+  $("settingsCols").value=String(prefs.gridCols);
+  $("settingsCamera").value=prefs.cameraDeviceId;
+  $("settingsCustomGrid").classList.toggle("visible",prefs.difficulty==="custom");
+  $("uiScale").value=String(prefs.uiScale);
+  $("gallerySize").value=String(galleryLayout.size);
+  applyUiScale(prefs.uiScale);
+  applyGalleryLayout();
+}
+function applyUiScale(value){
+  const scale=Math.max(80,Math.min(120,Number(value)||100));
+  document.documentElement.style.zoom=String(scale/100);
+  $("uiScaleValue").textContent=`${scale}%`;
+  renderCustomizationPreview();
+}
+function renderCustomizationPreview(){
+  const stage=$("customizationPreview"),ui=$("customizationPreviewUi"),button=$("customizationPreviewGallery");
+  if(!stage||!ui||!button||!stage.clientWidth||!stage.clientHeight)return;
+  const size=24*(Number($("gallerySize").value)/42);
+  const scale=Number($("uiScale").value)/100;
+  const maxLeft=Math.max(0,ui.clientWidth-size),maxTop=Math.max(0,ui.clientHeight-size);
+  const left=maxLeft*Number($("galleryHorizontal").value)/100;
+  const top=maxTop*Number($("galleryVertical").value)/100;
+  ui.style.transform=`scale(${scale})`;
+  button.style.width=`${size}px`;button.style.height=`${size}px`;
+  button.style.left=`${left}px`;button.style.top=`${top}px`;
+}
+function formatTime(seconds){
+  return `${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;
+}
+function updateTimer(){
+  if(activeScreen!=="puzzleScreen")return;
+  $("timer").textContent=formatTime(Math.floor((Date.now()-startedAt)/1000));
+}
+function updateMoves(){ $("moves").textContent=String(moves) }
+async function refreshCameraList(preferredId){
+  const select=$("settingsCamera");
+  const keepId=typeof preferredId==="string"?preferredId:(select.value||prefs.cameraDeviceId);
+  const mediaDevices=navigator.mediaDevices;
+  if(!mediaDevices?.enumerateDevices){
+    $("cameraSettingsStatus").textContent="Camera detection is unavailable in this browser.";
+    return;
+  }
+  try{
+    const devices=(await mediaDevices.enumerateDevices()).filter(device=>device.kind==="videoinput");
+    select.replaceChildren(new Option("Automatic (system default)",""));
+    devices.forEach((device,index)=>{
+      const option=document.createElement("option");
+      option.value=device.deviceId;
+      option.textContent=device.label||`Camera ${index+1}`;
+      select.appendChild(option);
+    });
+    if(keepId&&!devices.some(device=>device.deviceId===keepId)){
+      const option=document.createElement("option");
+      option.value=keepId;option.textContent="Saved camera (not currently detected)";
+      select.appendChild(option);
+    }
+    select.value=keepId;
+    $("cameraSettingsStatus").textContent=devices.length
+      ?`${devices.length} camera${devices.length===1?"":"s"} detected.`
+      :"No camera detected. Connect one and choose Detect cameras.";
+  }catch{
+    $("cameraSettingsStatus").textContent="Could not detect cameras. Check browser camera permissions and try again.";
+  }
+}
+function applyGalleryLayout(){
+  const button=$("galleryButton"),size=galleryLayout.size;
+  button.style.width=`${size}px`;button.style.height=`${size}px`;
+  if(Number.isFinite(galleryLayout.left)&&Number.isFinite(galleryLayout.top)){
+    galleryLayout.left=Math.max(0,Math.min(innerWidth-size,galleryLayout.left));
+    galleryLayout.top=Math.max(0,Math.min(innerHeight-size,galleryLayout.top));
+    button.style.left=`${galleryLayout.left}px`;button.style.top=`${galleryLayout.top}px`;
+    button.style.right="auto";
+  }else{
+    button.style.left="auto";button.style.top="84px";button.style.right="18px";
+  }
+  const maxLeft=Math.max(1,innerWidth-size),maxTop=Math.max(1,innerHeight-size);
+  const currentLeft=Number.isFinite(galleryLayout.left)?galleryLayout.left:innerWidth-size-18;
+  const currentTop=Number.isFinite(galleryLayout.top)?galleryLayout.top:84;
+  $("gallerySizeValue").textContent=`${Math.round(size)} px`;
+  $("galleryHorizontal").value=String(Math.round(Math.max(0,Math.min(100,currentLeft/maxLeft*100))));
+  $("galleryHorizontalValue").textContent=`${$("galleryHorizontal").value}%`;
+  $("galleryVertical").value=String(Math.round(Math.max(0,Math.min(100,currentTop/maxTop*100))));
+  $("galleryVerticalValue").textContent=`${$("galleryVertical").value}%`;
+  renderCustomizationPreview();
+}
+function saveGalleryLayout(){
+  try{
+    localStorage.setItem(GALLERY_LAYOUT_KEY,JSON.stringify(galleryLayout));
+    $("galleryStatus").textContent="";
+  }catch{
+    $("galleryStatus").textContent="Gallery button placement could not be saved in this browser.";
+  }
+}
+function updateGalleryFromSettings(){
+  const size=Number($("gallerySize").value);
+  const leftPercent=Number($("galleryHorizontal").value)/100;
+  const topPercent=Number($("galleryVertical").value)/100;
+  galleryLayout.size=size;
+  galleryLayout.left=Math.round(leftPercent*Math.max(0,innerWidth-size));
+  galleryLayout.top=Math.round(topPercent*Math.max(0,innerHeight-size));
+  applyGalleryLayout();
+  saveGalleryLayout();
+}
+function handleGalleryClick(event){
+  event.preventDefault();
+  openGallery();
+}
+function renderGallery(){
+  const grid=$("galleryGrid");
+  grid.replaceChildren();
+  $("galleryEmpty").hidden=galleryPhotos.length>0;
+  $("galleryCount").textContent=String(galleryPhotos.length);
+  galleryPhotos.slice().reverse().forEach((photo,index)=>{
+    const photoIndex=galleryPhotos.length-1-index;
+    const button=document.createElement("button");
+    button.type="button";button.className="gallery-photo";
+    button.setAttribute("aria-label",`Use captured photo from ${photo.capturedAt.toLocaleString()}`);
+    const image=document.createElement("img");
+    image.src=photo.src;image.alt="";
+    const caption=document.createElement("span");
+    caption.textContent=photo.capturedAt.toLocaleString();
+    button.append(image,caption);
+    button.addEventListener("click",()=>selectGalleryPhoto(photoIndex));
+    grid.appendChild(button);
+  });
+}
+function openGallery(){
+  renderGallery();
+  $("galleryBackdrop").classList.add("open");
+  $("closeGallery").focus();
+}
+function closeGallery(){
+  $("galleryBackdrop").classList.remove("open");
+  $("galleryButton").focus();
+}
+function selectGalleryPhoto(index){
+  const photo=galleryPhotos[index];
+  if(!photo)return;
+  photoUrl=photo.src;
+  $("previewPhoto").src=photoUrl;
+  closeGallery();
+  changeScreen("previewScreen");
+}
+function stopCamera(){
+  if(cameraStream){cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null}
+  if($("video").srcObject)$("video").srcObject=null;
+}
+function stopCountdown(){
+  clearTimeout(countdownTimer);countdownTimer=0;
+  if(countdownResolve){const resolve=countdownResolve;countdownResolve=null;resolve()}
+  $("countdown").classList.remove("pop");
+  $("countdown").textContent="";
+}
+function clearPuzzleListeners(){
+  if(pointerController){pointerController.abort();pointerController=null}
+}
+function changeScreen(id){
+  stopCountdown();
+  if(id!=="cameraScreen")stopCamera();
+  if(id!=="puzzleScreen"){clearInterval(timerInterval);timerInterval=0;clearPuzzleListeners()}
+  activeScreen=id;
+  document.querySelectorAll(".screen").forEach(screen=>screen.classList.toggle("active",screen.id===id));
+}
+function cameraErrorMessage(error){
+  if(error?.name==="NotAllowedError"||error?.name==="SecurityError")
+    return "Camera permission was denied. Allow camera access in your browser and tap Start camera again.";
+  if(error?.name==="NotFoundError"||error?.name==="DevicesNotFoundError")
+    return "No camera was found. Connect a webcam and try again.";
+  if(error?.name==="NotReadableError"||error?.name==="TrackStartError")
+    return "The camera is busy. Close other camera apps and try again.";
+  return "Could not start the camera. Check the webcam connection and browser permissions, then try again.";
+}
+async function openCamera(){
+  $("cameraError").textContent="";
+  $("startCamera").disabled=true;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera API unavailable");
+    const video={width:{ideal:1280},height:{ideal:800},aspectRatio:{ideal:1.5}};
+    let usedAutoFallback=false;
+    if(prefs.cameraDeviceId){
+      try{
+        cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{...video,deviceId:{exact:prefs.cameraDeviceId}}});
+      }catch(error){
+        if(error?.name==="NotAllowedError"||error?.name==="SecurityError")throw error;
+        prefs.cameraDeviceId="";
+        usedAutoFallback=true;
+        $("settingsCamera").value="";
+        savePrefs();
+        cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video});
+      }
+    }else{
+      cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video});
+    }
+    await refreshCameraList(prefs.cameraDeviceId);
+    if(usedAutoFallback)$("cameraSettingsStatus").textContent="The saved camera was unavailable. Switched to Automatic.";
+    changeScreen("cameraScreen");
+    $("video").srcObject=cameraStream;
+    await $("video").play();
+  }catch(error){
+    stopCamera();
+    $("cameraError").textContent=cameraErrorMessage(error);
+    changeScreen("startScreen");
+  }finally{$("startCamera").disabled=false}
+}
+function waitForCountdown(){
+  return new Promise(resolve=>{
+    countdownResolve=resolve;
+    countdownTimer=setTimeout(()=>{
+      countdownTimer=0;
+      if(countdownResolve){countdownResolve=null;resolve()}
+    },850);
+  });
+}
+async function takePhoto(){
+  if(!cameraStream||activeScreen!=="cameraScreen")return;
+  $("takePhoto").disabled=true;
+  try{
+    for(let n=3;n>0;n--){
+      const el=$("countdown");
+      el.textContent=String(n);
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+      await waitForCountdown();
+      if(activeScreen!=="cameraScreen"||!cameraStream)return;
+    }
+    const video=$("video"),canvas=document.createElement("canvas");
+    canvas.width=1200;canvas.height=800;
+    const sourceWidth=video.videoWidth,sourceHeight=video.videoHeight;
+    if(!sourceWidth||!sourceHeight)throw new Error("Camera frame is not ready");
+    const targetRatio=3/2,sourceRatio=sourceWidth/sourceHeight;
+    let sx=0,sy=0,sw=sourceWidth,sh=sourceHeight;
+    if(sourceRatio>targetRatio){sw=sourceHeight*targetRatio;sx=(sourceWidth-sw)/2}
+    else{sh=sourceWidth/targetRatio;sy=(sourceHeight-sh)/2}
+    const context=canvas.getContext("2d");
+    context.drawImage(video,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+    photoUrl=canvas.toDataURL("image/jpeg",.94);
+    galleryPhotos.push({src:photoUrl,capturedAt:new Date()});
+    renderGallery();
+    $("previewPhoto").src=photoUrl;
+    $("flash").classList.remove("active");
+    void $("flash").offsetWidth;
+    $("flash").classList.add("active");
+    await new Promise(resolve=>setTimeout(resolve,130));
+    changeScreen("previewScreen");
+  }catch(error){
+    $("cameraError").textContent="The photo could not be captured. Check the webcam and try again.";
+    changeScreen("startScreen");
+  }finally{$("takePhoto").disabled=false}
+}
+function isPortraitLayout(){
+  return innerWidth<=700||innerHeight>innerWidth;
+}
+function boardMetrics(){
+  const boardRect=$("board").getBoundingClientRect();
+  const areaRect=$("playarea").getBoundingClientRect();
+  return {
+    boardRect,areaRect,
+    width:boardRect.width/gridCols,
+    height:boardRect.height/gridRows
+  };
+}
+function slotPosition(index){
+  const {boardRect,areaRect,width,height}=boardMetrics();
+  return {
+    x:boardRect.left-areaRect.left+(index%gridCols)*width,
+    y:boardRect.top-areaRect.top+Math.floor(index/gridCols)*height
+  };
+}
+function scatterPositions(count){
+  const board=$("board");
+  board.style.width="";
+  const naturalWidth=board.getBoundingClientRect().width;
+  for(let scaleStep=0;scaleStep<=14;scaleStep++){
+    board.style.width=`${naturalWidth*(1-scaleStep*.05)}px`;
+    const {boardRect,areaRect,width,height}=boardMetrics();
+    const radians=5*Math.PI/180;
+    const boundsWidth=width*Math.cos(radians)+height*Math.sin(radians);
+    const boundsHeight=height*Math.cos(radians)+width*Math.sin(radians);
+    const padX=(boundsWidth-width)/2,padY=(boundsHeight-height)/2,gap=5;
+    const stepX=boundsWidth+gap,stepY=boundsHeight+gap;
+    const boardLeft=boardRect.left-areaRect.left,boardTop=boardRect.top-areaRect.top;
+    const boardRight=boardRect.right-areaRect.left,boardBottom=boardRect.bottom-areaRect.top;
+    const candidates=[];
+    for(let y=padY;y+height+padY<=areaRect.height+1;y+=stepY){
+      for(let x=padX;x+width+padX<=areaRect.width+1;x+=stepX){
+        const left=x-padX,right=x+width+padX,top=y-padY,bottom=y+height+padY;
+        if(left<boardRight&&right>boardLeft&&top<boardBottom&&bottom>boardTop)continue;
+        candidates.push({x,y});
+      }
+    }
+    if(candidates.length>=count){
+      for(let i=candidates.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [candidates[i],candidates[j]]=[candidates[j],candidates[i]];
+      }
+      return candidates.slice(0,count);
+    }
+  }
+  return [];
+}
+function createPuzzle(){
+  clearPuzzleListeners();
+  const board=$("board");
+  board.replaceChildren();
+  board.style.gridTemplateColumns=`repeat(${gridCols},1fr)`;
+  board.style.gridTemplateRows=`repeat(${gridRows},1fr)`;
+  for(let i=0;i<gridRows*gridCols;i++){
+    const slot=document.createElement("div");
+    slot.className="slot";
+    board.appendChild(slot);
+  }
+  const positions=scatterPositions(gridRows*gridCols);
+  const {width,height}=boardMetrics();
+  pieces=[];
+  pointerController=new AbortController();
+  const signal=pointerController.signal;
+  for(let i=0;i<gridRows*gridCols;i++){
+    const row=Math.floor(i/gridCols),column=i%gridCols;
+    const piece=document.createElement("div");
+    piece.className="piece enter";
+    piece.dataset.index=String(i);
+    piece.style.width=`${width}px`;
+    piece.style.height=`${height}px`;
+    piece.style.backgroundImage=`url("${photoUrl}")`;
+    piece.style.backgroundSize=`${width*gridCols}px ${height*gridRows}px`;
+    piece.style.backgroundPosition=`-${column*width}px -${row*height}px`;
+    const position=positions[i];
+    piece.style.left=`${position.x}px`;
+    piece.style.top=`${position.y}px`;
+    piece.style.transform=`rotate(${Math.round(Math.random()*10-5)}deg)`;
+    $("playarea").appendChild(piece);
+    const state={element:piece,index:i,locked:false,drag:null};
+    pieces.push(state);
+    piece.addEventListener("pointerdown",onPieceDown,{signal});
+    piece.addEventListener("pointermove",onPieceMove,{signal});
+    piece.addEventListener("pointerup",onPieceUp,{signal});
+    piece.addEventListener("pointercancel",onPieceUp,{signal});
+    piece.addEventListener("animationend",()=>piece.classList.remove("enter"),{once:true,signal});
+  }
+}
+function onPieceDown(event){
+  const state=pieces[Number(event.currentTarget.dataset.index)];
+  if(!state||state.locked)return;
+  event.preventDefault();
+  state.drag={
+    pointerId:event.pointerId,
+    x:event.clientX,y:event.clientY,
+    left:parseFloat(state.element.style.left),
+    top:parseFloat(state.element.style.top)
+  };
+  state.element.classList.add("dragging");
+  state.element.setPointerCapture(event.pointerId);
+}
+function onPieceMove(event){
+  const state=pieces[Number(event.currentTarget.dataset.index)];
+  if(!state?.drag||state.drag.pointerId!==event.pointerId)return;
+  const area=$("playarea").getBoundingClientRect(),piece=state.element;
+  const maxX=Math.max(0,area.width-piece.offsetWidth),maxY=Math.max(0,area.height-piece.offsetHeight);
+  const x=Math.max(0,Math.min(maxX,state.drag.left+event.clientX-state.drag.x));
+  const y=Math.max(0,Math.min(maxY,state.drag.top+event.clientY-state.drag.y));
+  piece.style.left=`${x}px`;piece.style.top=`${y}px`;
+  const target=slotPosition(state.index);
+  piece.classList.toggle("near",Math.hypot(x-target.x,y-target.y)<Math.max(piece.offsetWidth,piece.offsetHeight)*.28);
+}
+function onPieceUp(event){
+  const state=pieces[Number(event.currentTarget.dataset.index)];
+  if(!state?.drag||state.drag.pointerId!==event.pointerId)return;
+  const piece=state.element,target=slotPosition(state.index);
+  piece.classList.remove("dragging","near");
+  state.drag=null;
+  moves++;updateMoves();
+  const x=parseFloat(piece.style.left),y=parseFloat(piece.style.top);
+  const tolerance=Math.max(piece.offsetWidth,piece.offsetHeight)*.28;
+  if(Math.hypot(x-target.x,y-target.y)<=tolerance){
+    state.locked=true;
+    piece.classList.add("locked");
+    piece.style.left=`${target.x}px`;piece.style.top=`${target.y}px`;
+    piece.style.transform="none";
+    placed++;
+    if(placed===pieces.length)finishPuzzle();
+  }
+}
+function resizePuzzle(){
+  if(activeScreen!=="puzzleScreen")return;
+  if(placed===0){createPuzzle();return}
+  const area=$("playarea").getBoundingClientRect(),metrics=boardMetrics();
+  for(const state of pieces){
+    const {element,index,locked}=state,row=Math.floor(index/gridCols),column=index%gridCols;
+    const oldAreaWidth=Number(element.dataset.areaWidth)||area.width;
+    const oldAreaHeight=Number(element.dataset.areaHeight)||area.height;
+    const oldX=parseFloat(element.style.left),oldY=parseFloat(element.style.top);
+    element.style.width=`${metrics.width}px`;element.style.height=`${metrics.height}px`;
+    element.style.backgroundSize=`${metrics.width*gridCols}px ${metrics.height*gridRows}px`;
+    element.style.backgroundPosition=`-${column*metrics.width}px -${row*metrics.height}px`;
+    const target=slotPosition(index);
+    const x=locked?target.x:oldX/oldAreaWidth*area.width;
+    const y=locked?target.y:oldY/oldAreaHeight*area.height;
+    element.style.left=`${Math.max(0,Math.min(area.width-metrics.width,x))}px`;
+    element.style.top=`${Math.max(0,Math.min(area.height-metrics.height,y))}px`;
+    element.dataset.areaWidth=String(area.width);element.dataset.areaHeight=String(area.height);
+  }
+}
+function startPuzzle(){
+  gridRows=prefs.difficulty==="custom"?prefs.gridRows:Number(prefs.difficulty)||4;
+  gridCols=prefs.difficulty==="custom"?prefs.gridCols:gridRows;
+  moves=0;placed=0;updateMoves();$("timer").textContent="00:00";
+  changeScreen("puzzleScreen");
+  createPuzzle();startedAt=Date.now();
+  clearInterval(timerInterval);timerInterval=setInterval(updateTimer,250);
+}
+function finishPuzzle(){
+  if(activeScreen!=="puzzleScreen")return;
+  clearInterval(timerInterval);timerInterval=0;
+  $("solvedPhoto").src=photoUrl;
+  $("solveSummary").textContent=`Solved in ${$("timer").textContent} with ${moves} moves.`;
+  changeScreen("solvedScreen");
+  updatePrintControls();
+  if(prefs.autoPrint)autoPrintTimer=setTimeout(()=>{autoPrintTimer=0;printPhoto()},180);
+}
+function newRound(){
+  clearInterval(timerInterval);timerInterval=0;clearTimeout(autoPrintTimer);autoPrintTimer=0;clearPuzzleListeners();
+  stopCountdown();stopCamera();
+  photoUrl="";pieces=[];moves=0;placed=0;gridRows=4;gridCols=4;printBusy=false;lastPrintAt=0;
+  $("timer").textContent="00:00";updateMoves();
+  $("printStatus").textContent="";$("cameraError").textContent="";
+  $("previewPhoto").removeAttribute("src");$("solvedPhoto").removeAttribute("src");
+  changeScreen("startScreen");
+}
+function setMode(mode){
+  prefs.mode=mode==="wifi"?"wifi":"direct";
+  $("settingsDirect").setAttribute("aria-pressed",String(prefs.mode==="direct"));
+  $("settingsWifi").setAttribute("aria-pressed",String(prefs.mode==="wifi"));
+  $("settingsSaveMessage").textContent=savePrefs()
+    ?(prefs.mode==="direct"?"Direct default printer selected.":"WiFi printer dialog selected.")
+    :"Settings could not be saved in this browser.";
+}
+function openSettings(){
+  updatePrintControls();
+  $("settingsBackdrop").classList.add("open");
+  $("closeSettings").focus();
+  requestAnimationFrame(renderCustomizationPreview);
+  void refreshCameraList(prefs.cameraDeviceId);
+}
+function activateSettingsTab(tab,focus=false){
+  document.querySelectorAll(".settings-tab").forEach(candidate=>{
+    const selected=candidate===tab;
+    candidate.setAttribute("aria-selected",String(selected));
+    candidate.tabIndex=selected?0:-1;
+    $(candidate.getAttribute("aria-controls")).hidden=!selected;
+  });
+  if(focus)tab.focus();
+}
+function closeSettings(){
+  updatePrintControls();
+  $("settingsBackdrop").classList.remove("open");
+  $("settingsButton").focus();
+}
+function savePrintSettings(){
+  const difficulty=$("settingsDifficulty").value;
+  let rows=Number($("settingsRows").value),cols=Number($("settingsCols").value);
+  if(difficulty==="custom"&&(!Number.isInteger(rows)||!Number.isInteger(cols)||rows<2||rows>6||cols<2||cols>6)){
+    $("settingsSaveMessage").textContent="Custom rows and columns must each be between 2 and 6.";
+    (rows<2||rows>6||!Number.isInteger(rows)?$("settingsRows"):$("settingsCols")).focus();
+    return;
+  }
+  if(difficulty!=="custom"){rows=Number(difficulty);cols=rows}
+  prefs.difficulty=difficulty;prefs.gridRows=rows;prefs.gridCols=cols;
+  prefs.cameraDeviceId=$("settingsCamera").value||"";
+  prefs.uiScale=Number($("uiScale").value);
+  $("settingsSaveMessage").textContent=savePrefs()
+    ?"Settings saved for future rounds."
+    :"Settings could not be saved in this browser.";
+  updatePrintControls();
+  saveGalleryLayout();
+  void refreshCameraList(prefs.cameraDeviceId);
+}
+function printPhoto(){
+  if(!photoUrl){setStatus("No photo is available to print. Use Save if needed.",true);return}
+  const now=Date.now();
+  if(printBusy||now-lastPrintAt<1800){setStatus("Print already queued. Please wait.");return}
+  printBusy=true;lastPrintAt=now;
+  setStatus(prefs.mode==="direct"?"Sending to the default printer…":"Opening the WiFi printer dialog…");
+  if(prefs.mode==="direct")printDirect();
+  else printWifi();
+}
+function printDirect(){
+  const frame=document.createElement("iframe");
+  frame.title="Direct photo print";
+  frame.setAttribute("aria-hidden","true");
+  frame.style.cssText="position:fixed;width:1px;height:1px;left:-10000px;top:0;border:0";
+  document.body.appendChild(frame);
+  const doc=frame.contentDocument;
+  doc.open();
+  doc.write(`<!doctype html><html><head><meta charset="utf-8"><style>@page{size:6in 4in;margin:0}html,body{width:6in;height:4in;margin:0;padding:0;overflow:hidden}img{display:block;width:6in;height:4in;object-fit:cover}</style></head><body><img src="${photoUrl}" alt=""></body></html>`);
+  doc.close();
+  const image=doc.querySelector("img"),win=frame.contentWindow;
+  let finished=false;
+  const finish=(message,error=false)=>{
+    if(finished)return;finished=true;printBusy=false;
+    setStatus(message,error);
+    setTimeout(()=>{if(frame.isConnected)frame.remove()},250);
+  };
+  const timeout=setTimeout(()=>finish("Print status is unknown. Check the printer, then try WiFi mode or Save.",true),20000);
+  const doPrint=()=>{
+    if(finished)return;
+    try{
+      win.addEventListener("afterprint",()=>{clearTimeout(timeout);finish("Print sent. Check the printer if it does not appear shortly.")},{once:true});
+      win.focus();win.print();
+      setStatus("Print sent. Check the printer if it does not appear shortly.");
+      setTimeout(()=>{if(!finished){clearTimeout(timeout);finish("Print sent. Check the printer if it does not appear shortly.")}},3000);
+    }catch{
+      clearTimeout(timeout);
+      finish("Direct printing failed. Switch to WiFi printer or tap Save.",true);
+    }
+  };
+  image.onload=doPrint;
+  image.onerror=()=>{clearTimeout(timeout);finish("Photo could not load for printing. Try WiFi mode or tap Save.",true)};
+  if(image.complete&&image.naturalWidth)doPrint();
+}
+function printWifi(source=photoUrl,statusTarget=null){
+  const printRoot=$("wifiPrint");
+  printRoot.replaceChildren();
+  const image=document.createElement("img");
+  image.alt=statusTarget?"Printer test page":"Photo for printing";image.src=source;
+  printRoot.appendChild(image);
+  let finished=false;
+  const report=(message,error=false)=>{
+    if(statusTarget){
+      statusTarget.textContent=message;
+      statusTarget.style.color=error?"#b34837":"";
+    }else setStatus(message,error);
+  };
+  const finish=(message,error=false)=>{
+    if(finished)return;finished=true;printBusy=false;report(message,error);
+  };
+  const timeout=setTimeout(()=>finish("Print dialog did not respond. Try Direct (USB) or tap Save.",true),30000);
+  const doPrint=()=>{
+    try{
+      window.addEventListener("afterprint",()=>{
+        clearTimeout(timeout);
+        finish(statusTarget
+          ?"Print dialog closed. Check whether the test page printed; the selected printer name is not available to this app."
+          :"Print dialog closed. If you cancelled, choose Print to try again.");
+      },{once:true});
+      window.print();
+    }catch{
+      clearTimeout(timeout);
+      finish(statusTarget
+        ?"Could not open the printer dialog. Check browser permissions and try again."
+        :"WiFi printing failed. Try Direct (USB) or tap Save.",true);
+    }
+  };
+  image.onload=doPrint;
+  image.onerror=()=>{clearTimeout(timeout);finish(statusTarget
+    ?"Could not load the printer test page. Try again."
+    :"Photo could not load for printing. Try Direct (USB) or tap Save.",true)};
+  if(image.complete&&image.naturalWidth)doPrint();
+}
+function printTestPage(){
+  const now=Date.now();
+  if(printBusy||now-lastPrintAt<1800){
+    $("settingsPrinterStatus").textContent="A print request is already in progress. Please wait.";
+    return;
+  }
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#eff5ff"/><rect x="36" y="36" width="1128" height="728" rx="28" fill="none" stroke="#3975db" stroke-width="8"/><text x="600" y="340" text-anchor="middle" fill="#1d2b45" font-family="Arial,sans-serif" font-size="66" font-weight="700">Photo Puzzle Booth</text><text x="600" y="430" text-anchor="middle" fill="#3975db" font-family="Arial,sans-serif" font-size="42">Printer test page</text><text x="600" y="510" text-anchor="middle" fill="#65758f" font-family="Arial,sans-serif" font-size="28">If you can read this, the printer test worked.</text></svg>`;
+  const source=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  printBusy=true;lastPrintAt=now;
+  $("settingsPrinterStatus").textContent="Choose a printer in the browser dialog, then print this test page.";
+  printWifi(source,$("settingsPrinterStatus"));
+}
+function savePhoto(){
+  if(!photoUrl){setStatus("No photo is available to save.",true);return}
+  const link=document.createElement("a");
+  link.href=photoUrl;link.download=`photo-puzzle-${new Date().toISOString().replace(/[:.]/g,"-")}.jpg`;
+  document.body.appendChild(link);link.click();link.remove();
+  setStatus("Photo saved as a JPG.");
+}
+function bindEvents(){
+  document.querySelectorAll(".settings-tab").forEach(tab=>{
+    tab.addEventListener("click",()=>activateSettingsTab(tab));
+  });
+  $("settingsDifficulty").addEventListener("change",()=>{
+    $("settingsCustomGrid").classList.toggle("visible",$("settingsDifficulty").value==="custom");
+    $("settingsSaveMessage").textContent="";
+  });
+  $("settingsCamera").addEventListener("change",()=>{
+    $("cameraSettingsStatus").textContent="Camera choice will be saved with Save settings.";
+  });
+  $("uiScale").addEventListener("input",()=>applyUiScale($("uiScale").value));
+  ["gallerySize","galleryHorizontal","galleryVertical"].forEach(id=>{
+    $(id).addEventListener("input",updateGalleryFromSettings);
+  });
+  $("refreshCameras").addEventListener("click",()=>void refreshCameraList($("settingsCamera").value));
+  $("settingsButton").addEventListener("click",openSettings);
+  $("printerSetupButton").addEventListener("click",printTestPage);
+  $("galleryButton").addEventListener("click",handleGalleryClick);
+  $("closeGallery").addEventListener("click",closeGallery);
+  $("galleryBackdrop").addEventListener("click",event=>{
+    if(event.target===$("galleryBackdrop"))closeGallery();
+  });
+  $("closeSettings").addEventListener("click",closeSettings);
+  $("settingsBackdrop").addEventListener("click",event=>{
+    if(event.target===$("settingsBackdrop"))closeSettings();
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&$("settingsBackdrop").classList.contains("open"))closeSettings();
+    if(event.key==="Escape"&&$("galleryBackdrop").classList.contains("open"))closeGallery();
+    const currentTab=event.target.closest?.(".settings-tab");
+    if(currentTab&&["ArrowRight","ArrowLeft","Home","End"].includes(event.key)){
+      event.preventDefault();
+      const tabs=Array.from(document.querySelectorAll(".settings-tab"));
+      const index=tabs.indexOf(currentTab);
+      const next=event.key==="Home"?0:event.key==="End"?tabs.length-1:
+        (index+(event.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;
+      activateSettingsTab(tabs[next],true);
+    }
+  });
+  $("startCamera").addEventListener("click",openCamera);
+  $("takePhoto").addEventListener("click",takePhoto);
+  $("backFromCamera").addEventListener("click",()=>changeScreen("startScreen"));
+  $("retake").addEventListener("click",openCamera);
+  $("startPuzzle").addEventListener("click",startPuzzle);
+  $("newRound").addEventListener("click",newRound);
+  $("printButton").addEventListener("click",printPhoto);
+  $("saveButton").addEventListener("click",savePhoto);
+  $("settingsDirect").addEventListener("click",()=>setMode("direct"));
+  $("settingsWifi").addEventListener("click",()=>setMode("wifi"));
+  $("saveSettings").addEventListener("click",savePrintSettings);
+  $("settingsAutoPrint").addEventListener("change",()=>{
+    prefs.autoPrint=$("settingsAutoPrint").checked;
+    $("settingsSaveMessage").textContent=savePrefs()
+      ?"Auto-print preference saved."
+      :"Settings could not be saved in this browser.";
+  });
+  const mediaDevices=navigator.mediaDevices;
+  const onCameraDevicesChanged=()=>{void refreshCameraList(prefs.cameraDeviceId)};
+  mediaDevices?.addEventListener?.("devicechange",onCameraDevicesChanged);
+  window.addEventListener("resize",()=>{
+    applyGalleryLayout();
+    if(!resizeFrame)resizeFrame=requestAnimationFrame(()=>{
+      resizeFrame=0;resizePuzzle();
+    });
+  });
+  window.addEventListener("beforeunload",()=>{
+    stopCamera();stopCountdown();clearInterval(timerInterval);clearPuzzleListeners();
+    mediaDevices?.removeEventListener?.("devicechange",onCameraDevicesChanged);
+  });
+}
+function init(){
+  updatePrintControls();
+  applyGalleryLayout();
+  bindEvents();
+}
+init();
+})();
+</script>
+</body>
+</html>
